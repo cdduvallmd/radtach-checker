@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RadTach Compatibility Checker</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #111827; color: #e5e7eb; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; padding: 2rem; }
+    .container { max-width: 560px; margin: 0 auto; }
+    h1 { text-align: center; font-size: 1.6rem; margin-bottom: 0.25rem; color: #fff; }
+    .subtitle { text-align: center; color: #6b7280; font-size: 0.85rem; margin-bottom: 1.5rem; }
+    .section-label { color: #9ca3af; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin: 1.25rem 0 0.5rem; }
+    .card { background: #1f2937; border-radius: 0.5rem; padding: 1rem 1.25rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between; }
+    .card-left { display: flex; align-items: center; gap: 0.75rem; }
+    .card-name { color: #e5e7eb; font-size: 0.95rem; }
+    .card-detail { color: #6b7280; font-size: 0.75rem; margin-top: 0.15rem; }
+    .icon { font-size: 1.25rem; flex-shrink: 0; width: 1.5rem; text-align: center; }
+    .pass { color: #34d399; }
+    .fail { color: #f87171; }
+    .crash { color: #fbbf24; }
+    .pending { color: #6b7280; }
+    .running { color: #60a5fa; }
+    .status-label { font-size: 0.8rem; white-space: nowrap; }
+    .error-text { color: #f87171; font-size: 0.75rem; margin-top: 0.15rem; word-break: break-all; }
+    .banner { border-radius: 0.5rem; padding: 1.25rem; margin-top: 1.5rem; text-align: center; }
+    .banner-pass { background: #064e3b; border: 1px solid #34d399; }
+    .banner-fail { background: #450a0a; border: 1px solid #f87171; }
+    .banner h2 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .banner p { font-size: 0.85rem; color: #d1d5db; }
+    .banner a { color: #60a5fa; text-decoration: underline; }
+    .btn { display: inline-block; margin-top: 1rem; padding: 0.6rem 1.5rem; border-radius: 0.5rem; border: none; font-size: 0.9rem; cursor: pointer; font-weight: 500; transition: background 0.15s; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #374151; color: #e5e7eb; }
+    .btn-secondary:hover { background: #4b5563; }
+    .btn-row { text-align: center; margin-top: 1rem; }
+    .footer { text-align: center; color: #374151; font-size: 0.7rem; margin-top: 2rem; }
+    .crash-banner { background: #78350f; border: 1px solid #fbbf24; border-radius: 0.5rem; padding: 1rem; margin-bottom: 1rem; text-align: center; }
+    .crash-banner p { color: #fde68a; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>RadTach Compatibility Checker</h1>
+    <p class="subtitle">Testing whether this workstation can run RadTach</p>
+
+    <div id="crash-notice"></div>
+
+    <div class="section-label">Browser Storage</div>
+    <div class="card" id="card-localStorage">
+      <div class="card-left">
+        <span class="icon pending" id="icon-localStorage">&#9679;</span>
+        <div>
+          <div class="card-name">localStorage</div>
+          <div class="card-detail">Session data working copy</div>
+          <div class="error-text" id="err-localStorage"></div>
+        </div>
+      </div>
+      <span class="status-label pending" id="status-localStorage">Waiting</span>
+    </div>
+    <div class="card" id="card-indexedDB">
+      <div class="card-left">
+        <span class="icon pending" id="icon-indexedDB">&#9679;</span>
+        <div>
+          <div class="card-name">IndexedDB</div>
+          <div class="card-detail">Offline data persistence</div>
+          <div class="error-text" id="err-indexedDB"></div>
+        </div>
+      </div>
+      <span class="status-label pending" id="status-indexedDB">Waiting</span>
+    </div>
+
+    <div class="section-label">Network Connectivity</div>
+    <div class="card" id="card-firebaseHosting">
+      <div class="card-left">
+        <span class="icon pending" id="icon-firebaseHosting">&#9679;</span>
+        <div>
+          <div class="card-name">Firebase Hosting</div>
+          <div class="card-detail">radtach.web.app</div>
+          <div class="error-text" id="err-firebaseHosting"></div>
+        </div>
+      </div>
+      <span class="status-label pending" id="status-firebaseHosting">Waiting</span>
+    </div>
+    <div class="card" id="card-firestore">
+      <div class="card-left">
+        <span class="icon pending" id="icon-firestore">&#9679;</span>
+        <div>
+          <div class="card-name">Firestore Database</div>
+          <div class="card-detail">firestore.googleapis.com</div>
+          <div class="error-text" id="err-firestore"></div>
+        </div>
+      </div>
+      <span class="status-label pending" id="status-firestore">Waiting</span>
+    </div>
+    <div class="card" id="card-firebaseAuth">
+      <div class="card-left">
+        <span class="icon pending" id="icon-firebaseAuth">&#9679;</span>
+        <div>
+          <div class="card-name">Firebase Authentication</div>
+          <div class="card-detail">identitytoolkit.googleapis.com</div>
+          <div class="error-text" id="err-firebaseAuth"></div>
+        </div>
+      </div>
+      <span class="status-label pending" id="status-firebaseAuth">Waiting</span>
+    </div>
+    <div class="card" id="card-tokenRefresh">
+      <div class="card-left">
+        <span class="icon pending" id="icon-tokenRefresh">&#9679;</span>
+        <div>
+          <div class="card-name">Token Refresh</div>
+          <div class="card-detail">securetoken.googleapis.com</div>
+          <div class="error-text" id="err-tokenRefresh"></div>
+        </div>
+      </div>
+      <span class="status-label pending" id="status-tokenRefresh">Waiting</span>
+    </div>
+
+    <div class="section-label">Browser Features</div>
+    <div class="card" id="card-windowPrint">
+      <div class="card-left">
+        <span class="icon pending" id="icon-windowPrint">&#9679;</span>
+        <div>
+          <div class="card-name">Print to PDF</div>
+          <div class="card-detail">window.print() for report export</div>
+          <div class="error-text" id="err-windowPrint"></div>
+        </div>
+      </div>
+      <span class="status-label pending" id="status-windowPrint">Waiting</span>
+    </div>
+    <div class="card" id="card-webSocket">
+      <div class="card-left">
+        <span class="icon pending" id="icon-webSocket">&#9679;</span>
+        <div>
+          <div class="card-name">WebSocket</div>
+          <div class="card-detail">Future: local HL7 middleware integration</div>
+          <div class="error-text" id="err-webSocket"></div>
+        </div>
+      </div>
+      <span class="status-label pending" id="status-webSocket">Waiting</span>
+    </div>
+
+    <div id="outcome"></div>
+
+    <div class="btn-row" id="actions" style="display:none">
+      <button class="btn btn-secondary" onclick="runAgain()">Run Again</button>
+    </div>
+
+    <div class="footer">RadTach Compatibility Checker &mdash; Zero data is collected or transmitted by this page.</div>
+  </div>
+
+  <script>
+    var LOG_KEY = 'radtach_checker_log';
+    var tests = [
+      'localStorage', 'indexedDB',
+      'firebaseHosting', 'firestore', 'firebaseAuth', 'tokenRefresh',
+      'windowPrint', 'webSocket'
+    ];
+
+    // ── UI Helpers ──────────────────────────────────────────────────────────
+
+    function setUI(id, state, error) {
+      var icon = document.getElementById('icon-' + id);
+      var status = document.getElementById('status-' + id);
+      var errEl = document.getElementById('err-' + id);
+      if (state === 'pass') {
+        icon.innerHTML = '&#10004;'; icon.className = 'icon pass';
+        status.textContent = 'Passed'; status.className = 'status-label pass';
+      } else if (state === 'fail') {
+        icon.innerHTML = '&#10008;'; icon.className = 'icon fail';
+        status.textContent = 'Failed'; status.className = 'status-label fail';
+        if (error) errEl.textContent = error;
+      } else if (state === 'crash') {
+        icon.innerHTML = '&#9888;'; icon.className = 'icon crash';
+        status.textContent = 'Crashed'; status.className = 'status-label crash';
+      } else if (state === 'running') {
+        icon.innerHTML = '&#8987;'; icon.className = 'icon running';
+        status.textContent = 'Testing...'; status.className = 'status-label running';
+      } else if (state === 'skipped') {
+        icon.innerHTML = '&#8212;'; icon.className = 'icon pending';
+        status.textContent = 'Skipped'; status.className = 'status-label pending';
+      }
+    }
+
+    function showOutcome(allPassed, crashed) {
+      var el = document.getElementById('outcome');
+      if (crashed) {
+        el.innerHTML = '<div class="banner banner-fail">' +
+          '<h2 style="color:#fbbf24">Tests Incomplete</h2>' +
+          '<p>The browser crashed or froze during testing. The results above show what passed before the crash. ' +
+          'Click <strong>Run Again</strong> to retry.</p></div>';
+      } else if (allPassed) {
+        el.innerHTML = '<div class="banner banner-pass">' +
+          '<h2 style="color:#34d399">All Checks Passed</h2>' +
+          '<p>This workstation appears compatible with RadTach.</p>' +
+          '<p style="margin-top:0.75rem"><a href="PLACEHOLDER_GOOGLE_FORM_URL" target="_blank" rel="noopener">Inquire about using RadTach at your institution &rarr;</a></p>' +
+          '</div>';
+      } else {
+        el.innerHTML = '<div class="banner banner-fail">' +
+          '<h2 style="color:#f87171">Some Checks Failed</h2>' +
+          '<p>This workstation may not be able to run RadTach. ' +
+          'Failed items above indicate features blocked by browser or network policy. ' +
+          'Share these results with your IT department to discuss options.</p></div>';
+      }
+      document.getElementById('actions').style.display = '';
+    }
+
+    // ── Log Helpers (crash recovery via localStorage) ───────────────────────
+
+    function readLog() {
+      try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); }
+      catch (e) { return []; }
+    }
+
+    function writeLog(log) {
+      try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch (e) {}
+    }
+
+    function clearLog() {
+      try { localStorage.removeItem(LOG_KEY); } catch (e) {}
+    }
+
+    function logStart(testId) {
+      var log = readLog();
+      log.push({ test: testId, status: 'running', time: Date.now() });
+      writeLog(log);
+    }
+
+    function logResult(testId, passed, error) {
+      var log = readLog();
+      for (var i = log.length - 1; i >= 0; i--) {
+        if (log[i].test === testId && log[i].status === 'running') {
+          log[i].status = passed ? 'pass' : 'fail';
+          if (error) log[i].error = error;
+          break;
+        }
+      }
+      writeLog(log);
+    }
+
+    // ── Individual Tests ────────────────────────────────────────────────────
+
+    function testLocalStorage() {
+      return new Promise(function(resolve) {
+        try {
+          var key = '_radtach_ck_' + Date.now();
+          localStorage.setItem(key, 'test');
+          var val = localStorage.getItem(key);
+          localStorage.removeItem(key);
+          resolve(val === 'test' ? { pass: true } : { pass: false, error: 'Read-back mismatch' });
+        } catch (err) { resolve({ pass: false, error: err.message || String(err) }); }
+      });
+    }
+
+    function testIndexedDB() {
+      return new Promise(function(resolve) {
+        try {
+          if (!window.indexedDB) { resolve({ pass: false, error: 'indexedDB not available' }); return; }
+          var dbName = '_radtach_ck_' + Date.now();
+          var req = indexedDB.open(dbName, 1);
+          var timer = setTimeout(function() { resolve({ pass: false, error: 'Timed out after 10s' }); }, 10000);
+          req.onerror = function() { clearTimeout(timer); resolve({ pass: false, error: req.error ? req.error.message : 'open() failed' }); };
+          req.onupgradeneeded = function(e) { e.target.result.createObjectStore('t'); };
+          req.onsuccess = function(e) {
+            var db = e.target.result;
+            var tx = db.transaction('t', 'readwrite');
+            tx.objectStore('t').put('v', 'k');
+            tx.oncomplete = function() {
+              var tx2 = db.transaction('t', 'readonly');
+              var get = tx2.objectStore('t').get('k');
+              get.onsuccess = function() {
+                var ok = get.result === 'v';
+                db.close();
+                indexedDB.deleteDatabase(dbName);
+                clearTimeout(timer);
+                resolve(ok ? { pass: true } : { pass: false, error: 'Read-back mismatch' });
+              };
+              get.onerror = function() { db.close(); clearTimeout(timer); resolve({ pass: false, error: 'get() failed' }); };
+            };
+            tx.onerror = function() { db.close(); clearTimeout(timer); resolve({ pass: false, error: 'Transaction failed' }); };
+          };
+        } catch (err) { resolve({ pass: false, error: err.message || String(err) }); }
+      });
+    }
+
+    function testFetch(url) {
+      return new Promise(function(resolve) {
+        var timer = setTimeout(function() { resolve({ pass: false, error: 'Timed out after 10s' }); }, 10000);
+        fetch(url, { mode: 'no-cors', cache: 'no-store' })
+          .then(function() { clearTimeout(timer); resolve({ pass: true }); })
+          .catch(function(err) { clearTimeout(timer); resolve({ pass: false, error: err.message || 'Network error' }); });
+      });
+    }
+
+    function testFirebaseHosting() { return testFetch('https://radtach.web.app/'); }
+    function testFirestore() { return testFetch('https://firestore.googleapis.com/'); }
+    function testFirebaseAuth() { return testFetch('https://identitytoolkit.googleapis.com/'); }
+    function testTokenRefresh() { return testFetch('https://securetoken.googleapis.com/'); }
+
+    function testWindowPrint() {
+      return new Promise(function(resolve) {
+        resolve(typeof window.print === 'function' ? { pass: true } : { pass: false, error: 'window.print not available' });
+      });
+    }
+
+    function testWebSocket() {
+      return new Promise(function(resolve) {
+        try {
+          if (typeof WebSocket === 'undefined') { resolve({ pass: false, error: 'WebSocket constructor not available' }); return; }
+          // Try opening a connection to localhost — connection refused is fine (means WS is allowed).
+          // A security policy block would throw or prevent construction entirely.
+          var ws = new WebSocket('ws://127.0.0.1:19876');
+          var timer = setTimeout(function() { try { ws.close(); } catch(e) {} resolve({ pass: true }); }, 3000);
+          ws.onopen = function() { clearTimeout(timer); ws.close(); resolve({ pass: true }); };
+          ws.onerror = function() {
+            clearTimeout(timer);
+            // onerror fires on connection refused — that's fine, WS is supported
+            try { ws.close(); } catch(e) {}
+            resolve({ pass: true });
+          };
+        } catch (err) {
+          // Constructor threw — likely blocked by security policy
+          resolve({ pass: false, error: err.message || String(err) });
+        }
+      });
+    }
+
+    // ── Test Runner ─────────────────────────────────────────────────────────
+
+    var testFns = {
+      localStorage: testLocalStorage,
+      indexedDB: testIndexedDB,
+      firebaseHosting: testFirebaseHosting,
+      firestore: testFirestore,
+      firebaseAuth: testFirebaseAuth,
+      tokenRefresh: testTokenRefresh,
+      windowPrint: testWindowPrint,
+      webSocket: testWebSocket
+    };
+
+    function runTests() {
+      clearLog();
+      var i = 0;
+      function next() {
+        if (i >= tests.length) {
+          // All done — show outcome
+          var log = readLog();
+          var allPassed = log.every(function(e) { return e.status === 'pass'; });
+          showOutcome(allPassed, false);
+          return;
+        }
+        var id = tests[i];
+        setUI(id, 'running');
+        logStart(id);
+        testFns[id]().then(function(result) {
+          logResult(id, result.pass, result.error);
+          setUI(id, result.pass ? 'pass' : 'fail', result.error);
+          i++;
+          next();
+        });
+      }
+      next();
+    }
+
+    function showRecoveredResults(log) {
+      var crashedTest = null;
+      var completedTests = {};
+
+      for (var i = 0; i < log.length; i++) {
+        if (log[i].status === 'running') {
+          crashedTest = log[i].test;
+        } else {
+          completedTests[log[i].test] = log[i];
+        }
+      }
+
+      // Show completed results
+      for (var id in completedTests) {
+        var entry = completedTests[id];
+        setUI(id, entry.status, entry.error);
+      }
+
+      // Show crashed test
+      if (crashedTest) {
+        setUI(crashedTest, 'crash');
+        document.getElementById('crash-notice').innerHTML =
+          '<div class="crash-banner"><p><strong>Previous run crashed</strong> during the <strong>' +
+          crashedTest + '</strong> test. Results below are from before the crash.</p></div>';
+      }
+
+      // Show skipped tests
+      var reachedCrash = false;
+      for (var j = 0; j < tests.length; j++) {
+        if (tests[j] === crashedTest) { reachedCrash = true; continue; }
+        if (reachedCrash && !completedTests[tests[j]]) {
+          setUI(tests[j], 'skipped');
+        }
+      }
+
+      showOutcome(false, true);
+    }
+
+    function runAgain() {
+      clearLog();
+      document.getElementById('crash-notice').innerHTML = '';
+      document.getElementById('outcome').innerHTML = '';
+      document.getElementById('actions').style.display = 'none';
+      for (var i = 0; i < tests.length; i++) {
+        setUI(tests[i], 'pending');
+        document.getElementById('err-' + tests[i]).textContent = '';
+        var status = document.getElementById('status-' + tests[i]);
+        status.textContent = 'Waiting'; status.className = 'status-label pending';
+        var icon = document.getElementById('icon-' + tests[i]);
+        icon.innerHTML = '&#9679;'; icon.className = 'icon pending';
+      }
+      runTests();
+    }
+
+    // ── Entry Point ─────────────────────────────────────────────────────────
+
+    (function init() {
+      var log = readLog();
+      var hasRunning = log.some(function(e) { return e.status === 'running'; });
+
+      if (log.length > 0 && hasRunning) {
+        // Crash recovery — show what we have
+        showRecoveredResults(log);
+      } else {
+        // Fresh run
+        runTests();
+      }
+    })();
+  </script>
+</body>
+</html>
